@@ -1,0 +1,8 @@
+<%# Plain text input (no spinner) always showing two decimals, Italian style. %>
+<%= form_with model: [event, group, reservation], data: { controller: "autosubmit" } do |f| %>
+  <%= hidden_field_tag :inline, "1" %>
+  <%= f.text_field :price_to_pay, value: number_with_precision(reservation.price_to_pay, delimiter: ""),
+        inputmode: "decimal", class: "input is-small has-text-right table-input",
+        id: "#{dom_id(reservation)}_price_to_pay",
+        data: { action: "change->autosubmit#submit" } %>
+<% end %>

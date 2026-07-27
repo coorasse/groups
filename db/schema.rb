@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_08_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_27_134013) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -45,7 +45,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_08_120100) do
     t.decimal "adult_ticket_price", precision: 8, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.text "description"
-    t.decimal "kid_guided_tour_price", precision: 8, scale: 2, default: "0.0", null: false
     t.decimal "kid_price", precision: 8, scale: 2, default: "0.0", null: false
     t.decimal "kid_ticket_price", precision: 8, scale: 2, default: "0.0", null: false
     t.integer "max_group_size", null: false

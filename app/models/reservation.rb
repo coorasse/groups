@@ -25,6 +25,7 @@ class Reservation < ApplicationRecord
   validates :phone, presence: true, on: :public_booking
   validate :must_have_people
   validate :guided_tour_only_within_adults
+  validate :guided_tour_only_offered
   validate :data_processing_consent, on: :public_booking
 
   def people_count
@@ -39,6 +40,13 @@ class Reservation < ApplicationRecord
   # guided-tour price; the remaining adults pay the full price.
   def full_price_adults
     [ adults_count.to_i - guided_tour_only_adults.to_i, 0 ].max
+  end
+
+  # The price is typed in a plain text field formatted the Italian way
+  # ("1.234,50"), so the comma has to be read as the decimal separator.
+  def price_to_pay=(value)
+    value = value.delete(".").tr(",", ".") if value.is_a?(String) && value.include?(",")
+    super
   end
 
   def computed_price
@@ -64,11 +72,15 @@ class Reservation < ApplicationRecord
     self.kids_count = 0 if kids_count_before_type_cast.blank?
   end
 
+  PRICE_ATTRIBUTES = %w[adults_count kids_count guided_tour_only_adults].freeze
+
   # The price is computed automatically when it is blank, and it is always
-  # recomputed (overwriting any manual value) when the adults or kids count of an
-  # existing reservation changes - e.g. when edited inline from the table.
+  # recomputed (overwriting any manual value) when one of the counts it derives
+  # from changes on an existing reservation - e.g. when edited inline from the
+  # table.
   def set_price_to_pay
-    return unless price_to_pay.blank? || (persisted? && (adults_count_changed? || kids_count_changed?))
+    return unless price_to_pay.blank? ||
+                  (persisted? && PRICE_ATTRIBUTES.any? { |attribute| attribute_changed?(attribute) })
 
     self.price_to_pay = computed_price
   end
@@ -92,5 +104,11 @@ class Reservation < ApplicationRecord
     return if guided_tour_only_adults.blank? || adults_count.blank?
 
     errors.add(:guided_tour_only_adults, :more_than_adults) if guided_tour_only_adults > adults_count
+  end
+
+  def guided_tour_only_offered
+    return if guided_tour_only_adults.to_i.zero? || group&.event&.guided_tour_available?
+
+    errors.add(:guided_tour_only_adults, :not_offered)
   end
 end

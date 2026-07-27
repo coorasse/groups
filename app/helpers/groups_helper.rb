@@ -24,6 +24,18 @@ module GroupsHelper
     tag.span(seats, class: css_class)
   end
 
+  # Above this many seats the public booking page says nothing about
+  # availability: the count is there to signal a date is running out, not to
+  # expose how full every date is.
+  LAST_SEATS_THRESHOLD = 6
+
+  def last_seats_notice(group)
+    seats = group.public_remaining_seats
+    return if seats > LAST_SEATS_THRESHOLD
+
+    tag.span(t("public.reservations.new.last_seats", count: seats), class: "booking-slot-seats")
+  end
+
   def group_label(group)
     [
       (l(group.date, format: :day_short) if group.date),

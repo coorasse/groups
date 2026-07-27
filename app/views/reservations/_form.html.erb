@@ -28,10 +28,12 @@
       <%= f.input :kids_count, input_html: { min: 0,
             data: { reservation_price_target: "kidsCount", action: "input->reservation-price#recalculate" } } %>
     </div>
-    <div class="column">
-      <%= f.input :guided_tour_only_adults, hint: t(".guided_tour_only_hint"), input_html: { min: 0,
-            data: { reservation_price_target: "guidedTourOnlyAdults", action: "input->reservation-price#recalculate" } } %>
-    </div>
+    <% if event.guided_tour_available? %>
+      <div class="column">
+        <%= f.input :guided_tour_only_adults, hint: t(".guided_tour_only_hint"), input_html: { min: 0,
+              data: { reservation_price_target: "guidedTourOnlyAdults", action: "input->reservation-price#recalculate" } } %>
+      </div>
+    <% end %>
   </div>
 
   <div class="field">

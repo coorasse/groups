@@ -68,6 +68,28 @@ RSpec.describe Public::ReservationsController, type: :request do
       expect(response.body).to include("value=\"#{second.id}\"")
     end
 
+    it "announces the seats left only when the date is running out, rounded up to an even number" do
+      event = create(:event, max_group_size: 10)
+      group = bookable_group(event: event)
+      create(:reservation, group: group, adults_count: 5, kids_count: 0) # 5 left, offered as 6
+
+      get new_public_event_reservation_path(event)
+
+      expect(response.body).to include("Ultimi 6 posti disponibili")
+      expect(response.body).to include('data-remaining="6"')
+    end
+
+    it "says nothing about the seats left when the date is far from full" do
+      event = create(:event, max_group_size: 10)
+      group = bookable_group(event: event)
+      create(:reservation, group: group, adults_count: 3, kids_count: 0) # 7 left, offered as 8
+
+      get new_public_event_reservation_path(event)
+
+      expect(response.body).not_to include("posti disponibili")
+      expect(response.body).to include('data-remaining="8"')
+    end
+
     it "disables the submit button while the request is in flight" do
       get new_public_event_reservation_path(bookable_group.event)
 

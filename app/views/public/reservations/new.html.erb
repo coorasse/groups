@@ -55,13 +55,11 @@
       <% @bookable_groups.each do |group| %>
         <label class="booking-slot" data-booking-target="slot">
           <%= radio_button_tag "booking_group", group.id, group == @reservation.group,
-                data: { booking_target: "group", remaining: group.total_capacity - group.people_count,
+                data: { booking_target: "group", remaining: group.public_remaining_seats,
                         action: "change->booking#selectGroup" } %>
           <span class="booking-slot-body">
             <span class="booking-slot-datetime"><%= group_full_datetime(group, titleize: true) %></span>
-            <span class="booking-slot-seats">
-              <%= t("public.reservations.index.seats_left", count: group.remaining_seats) %>
-            </span>
+            <%= last_seats_notice(group) %>
           </span>
           <span class="booking-slot-full-tag"><%= t("public.reservations.new.slot_full_tag") %></span>
         </label>

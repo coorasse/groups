@@ -29,6 +29,14 @@ RSpec.describe Group do
     expect(build(:group, net_price: -1)).not_to be_valid
   end
 
+  it "reads a net price typed the Italian way, comma included" do
+    expect(build(:group, net_price: "1.234,50").net_price).to eq(1234.50)
+  end
+
+  it "still reads a net price typed with a dot as the decimal separator" do
+    expect(build(:group, net_price: "92.50").net_price).to eq(92.50)
+  end
+
   describe "#bookable?" do
     it "is true for an open, upcoming group with free seats" do
       expect(create(:group, date: Date.current + 1, time: "10:00", status: :open)).to be_bookable
@@ -76,6 +84,21 @@ RSpec.describe Group do
       create(:reservation, group: group, adults_count: 3, kids_count: 0)
 
       expect(group.remaining_seats).to eq(1)
+    end
+
+    it "rounds the publicly offered seats up to the next even number" do
+      group = create(:group, event: event, max_group_size: 10)
+      create(:reservation, group: group, adults_count: 3, kids_count: 0)
+
+      expect(group.remaining_seats).to eq(7)
+      expect(group.public_remaining_seats).to eq(8)
+    end
+
+    it "leaves an even number of seats untouched" do
+      group = create(:group, event: event, max_group_size: 10)
+      create(:reservation, group: group, adults_count: 2, kids_count: 0)
+
+      expect(group.public_remaining_seats).to eq(8)
     end
 
     it "rejects a non-positive max_group_size override" do

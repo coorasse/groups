@@ -13,6 +13,13 @@
   --table-font-size: 0.8rem;
 }
 
+/* Bulma declares `display` on classes such as .help, and any author rule beats
+   the browser's own [hidden] { display: none }: without this, elements toggled
+   through the hidden attribute stay on screen. */
+[hidden] {
+  display: none !important;
+}
+
 /* Shrink table text on mobile to fit more columns without horizontal scroll.
    Controlled by the global --table-font-size variable. */
 @media screen and (max-width: 768px) {
@@ -262,6 +269,19 @@ td form.button_to {
   }
 }
 
+/* Number inputs are edited by typing: the spinner arrows only add noise and
+   make accidental scroll-wheel edits possible. */
+input[type="number"] {
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
 .table-input {
   width: 6rem;
 }
@@ -487,6 +507,9 @@ code.erb-output {
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
+  /* Every date keeps the height of the tallest one (the one announcing its last
+     seats), so the rows stay uniform and comfortable to tap. */
+  min-height: 4.5rem;
   border: 1px solid var(--bulma-border, #dbdbdb);
   border-radius: var(--bulma-radius, 6px);
   cursor: pointer;
@@ -508,9 +531,11 @@ code.erb-output {
     font-weight: 600;
   }
 
+  /* The last-seats notice is a nudge: it has to stand out from the date. */
   .booking-slot-seats {
-    font-size: 0.75rem;
-    color: var(--bulma-grey, #7a7a7a);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--bulma-warning-on-scheme, #946c00);
   }
 
   .booking-slot-full-tag {

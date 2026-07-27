@@ -22,6 +22,15 @@ RSpec.describe ReservationsController, type: :request do
       get new_event_group_reservation_path(event, group)
 
       expect(response).to have_http_status(:ok)
+      expect(response.body).to include("reservation[guided_tour_only_adults]")
+    end
+
+    it "hides the guided-tour-only field when the event has no guided tour on sale" do
+      event = create(:event, adult_guided_tour_price: 0)
+
+      get new_event_group_reservation_path(event, create(:group, event: event))
+
+      expect(response.body).not_to include("reservation[guided_tour_only_adults]")
     end
   end
 
@@ -97,6 +106,16 @@ RSpec.describe ReservationsController, type: :request do
 
       expect(response).to redirect_to(event_group_path(event, group))
       expect(reservation.reload.adults_count).to eq(4)
+    end
+
+    it "updates the guided-tour-only count inline and recomputes the price" do
+      reservation = create(:reservation, group: group, adults_count: 2, guided_tour_only_adults: 0)
+
+      expect { patch event_group_reservation_path(event, group, reservation), params: { inline: "1", reservation: { guided_tour_only_adults: 2 } } }
+        .to change { reservation.reload.price_to_pay }
+
+      expect(response).to redirect_to(event_group_path(event, group))
+      expect(reservation.guided_tour_only_adults).to eq(2)
     end
 
     it "toggles the notified flag inline from the to-notify column" do

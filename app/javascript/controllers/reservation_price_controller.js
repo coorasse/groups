@@ -14,8 +14,10 @@ export default class ReservationPriceController extends Controller {
   }
 
   connect() {
-    this.overridden = this.persistedValue
-    this.recalculate()
+    this.overridden = false
+    // Opening the form must not overwrite the price already stored on an
+    // existing reservation.
+    this.update(!this.persistedValue)
   }
 
   markOverridden() {
@@ -24,10 +26,21 @@ export default class ReservationPriceController extends Controller {
 
   useComputed() {
     this.overridden = false
-    this.recalculate()
+    this.update(true)
   }
 
   recalculate() {
+    this.update(this.fillsAutomatically)
+  }
+
+  // The price of an existing reservation is recomputed server side as soon as
+  // one of the counts changes, so the field has to follow along; on a new
+  // reservation a manually typed price is kept instead.
+  get fillsAutomatically() {
+    return this.persistedValue || !this.overridden
+  }
+
+  update(fill) {
     const adults = this.intValue(this.adultsCountTarget)
     const kids = this.intValue(this.kidsCountTarget)
     const guidedTourOnly = this.hasGuidedTourOnlyAdultsTarget ? this.intValue(this.guidedTourOnlyAdultsTarget) : 0
@@ -44,7 +57,7 @@ export default class ReservationPriceController extends Controller {
       this.priceBreakdownTarget.textContent = this.breakdown(fullPriceAdults, guidedTourAdults, kids)
     }
 
-    if (!this.overridden && this.hasPriceToPayTarget) {
+    if (fill && this.hasPriceToPayTarget) {
       this.priceToPayTarget.value = price.toFixed(2)
     }
   }

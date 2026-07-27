@@ -11,6 +11,13 @@ class Group < ApplicationRecord
 
   scope :upcoming_candidates, -> { where(date: Date.current..) }
 
+  # The price is typed in a plain text field formatted the Italian way
+  # ("1.234,50"), so the comma has to be read as the decimal separator.
+  def net_price=(value)
+    value = value.delete(".").tr(",", ".") if value.is_a?(String) && value.include?(",")
+    super
+  end
+
   def starts_at
     return if date.blank? || time.blank?
 
@@ -87,6 +94,13 @@ class Group < ApplicationRecord
 
   def remaining_seats
     effective_max_group_size - people_count
+  end
+
+  # Seats are offered to the public in pairs: an odd number is rounded up to the
+  # next even one, so a lone seat is never advertised on its own. This is the
+  # figure the public booking page shows and counts on.
+  def public_remaining_seats
+    remaining_seats.odd? ? remaining_seats + 1 : remaining_seats
   end
 
   def people_count_for(status)

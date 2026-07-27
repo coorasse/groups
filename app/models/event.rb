@@ -33,9 +33,15 @@ class Event < ApplicationRecord
     short_name.presence || title
   end
 
+  # Some events have no guided-tour-only ticket at all: a zero price means the
+  # option is not on sale, so no reservation can ask for it.
+  def guided_tour_available?
+    adult_guided_tour_price.to_d.positive?
+  end
+
   validates :title, presence: true
   validates :adult_price, :kid_price, :adult_ticket_price, :kid_ticket_price,
-            :adult_guided_tour_price, :kid_guided_tour_price,
+            :adult_guided_tour_price,
             presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :max_group_size, presence: true, numericality: { only_integer: true, greater_than: 0 }
   validates :max_overbooking, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 1 }

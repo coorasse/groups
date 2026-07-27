@@ -3,6 +3,10 @@ it:
     name: "Groups"
 
   number:
+    format:
+      separator: ","
+      delimiter: "."
+      precision: 2
     currency:
       format:
         unit: ""
@@ -104,7 +108,6 @@ it:
         adult_ticket_price: "Prezzo biglietto adulti"
         kid_ticket_price: "Prezzo biglietto ragazzi"
         adult_guided_tour_price: "Prezzo visita guidata adulti"
-        kid_guided_tour_price: "Prezzo visita guidata ragazzi"
         max_group_size: "Max persone per gruppo"
         max_overbooking: "Max persone in overbooking"
         notify_days_before: "Giorni di preavviso"
@@ -164,6 +167,7 @@ it:
               not_enough_seats: "Non ci sono abbastanza posti disponibili nella data scelta"
             guided_tour_only_adults:
               more_than_adults: "non può superare il numero di adulti della prenotazione"
+              not_offered: "non è previsto per questo evento: manca il prezzo della visita guidata adulti"
 
   events:
     index:
@@ -412,17 +416,17 @@ it:
       index:
         title: "Eventi disponibili"
         prices: "Adulti %{adult} · Ragazzi %{kid}"
-        seats_left:
-          one: "1 posto disponibile"
-          other: "%{count} posti disponibili"
         book: "Prenota"
         empty: "Al momento non ci sono eventi disponibili per la prenotazione."
       new:
         title: "Prenota la tua visita"
         optional: "facoltativa"
         tickets_to_buy: "Biglietti adulti da acquistare:"
-        total_price: "Totale indicativo da pagare:"
+        total_price: "Importo:"
         choose_date: "Scegli la data e l'ora"
+        last_seats:
+          one: "Ultimo posto disponibile"
+          other: "Ultimi %{count} posti disponibili"
         slot_full_tag: "Non disponibile per il numero di persone scelto"
         slot_full: "In questa data non ci sono abbastanza posti per il numero di persone indicato: scegli un'altra data disponibile oppure invia comunque la richiesta."
         no_availability_html: "Preferisci questa data anche se al completo? Puoi contattarci al %{phone} (Cristina) oppure inviare comunque la richiesta e vi contatteremo il prima possibile."

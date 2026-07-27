@@ -30,6 +30,7 @@
 
 <% if @reservations.any? %>
   <% notify_window = @group.within_notify_window? %>
+  <% guided_tour = @event.guided_tour_available? %>
   <div class="table-container" data-controller="highlight-row">
     <table class="table is-fullwidth is-hoverable">
       <thead>
@@ -41,7 +42,9 @@
           <th><%= Reservation.human_attribute_name(:phone) %></th>
           <th><%= t(".adults_short") %></th>
           <th><%= t(".kids_short") %></th>
-          <th><%= t(".guided_tour_only") %></th>
+          <% if guided_tour %>
+            <th><%= t(".guided_tour_only") %></th>
+          <% end %>
           <th><%= Reservation.human_attribute_name(:price_to_pay) %></th>
           <th><%= t(".price_difference") %></th>
           <th><%= Reservation.human_attribute_name(:status) %></th>
@@ -79,8 +82,10 @@
             </td>
             <td><%= render "reservations/inline_number", event: @event, group: @group, reservation: reservation, field: :adults_count, narrow: true %></td>
             <td><%= render "reservations/inline_number", event: @event, group: @group, reservation: reservation, field: :kids_count, narrow: true %></td>
-            <td><%= reservation.guided_tour_only_adults %></td>
-            <td><%= render "reservations/inline_number", event: @event, group: @group, reservation: reservation, field: :price_to_pay, step: "any" %></td>
+            <% if guided_tour %>
+              <td><%= render "reservations/inline_number", event: @event, group: @group, reservation: reservation, field: :guided_tour_only_adults, narrow: true %></td>
+            <% end %>
+            <td><%= render "reservations/inline_price", event: @event, group: @group, reservation: reservation %></td>
             <td><%= price_difference_tag(reservation.price_difference) %></td>
             <td>
               <%= form_with model: [@event, @group, reservation], data: { controller: "autosubmit" } do |f| %>
@@ -159,7 +164,8 @@
                     class: "field is-flex is-justify-content-flex-end mb-0" do |f| %>
                 <%= hidden_field_tag :inline, "1" %>
                 <div class="control">
-                  <%= f.number_field :net_price, step: :any, min: 0,
+                  <%= f.text_field :net_price, value: number_with_precision(@group.net_price, delimiter: ""),
+                        inputmode: "decimal",
                         class: "input is-small has-text-right table-input", placeholder: number_to_currency(0),
                         data: { action: "change->autosubmit#submit" } %>
                 </div>

@@ -36,8 +36,18 @@ RSpec.describe Event do
     expect(build(:event, kid_price: 10, kid_ticket_price: 10)).to be_valid
   end
 
-  it "requires the guided tour prices" do
+  it "requires the guided tour price" do
     expect(build(:event, adult_guided_tour_price: nil)).not_to be_valid
+  end
+
+  describe "#guided_tour_available?" do
+    it "is true when the adults guided tour has a price" do
+      expect(build(:event, adult_guided_tour_price: 5)).to be_guided_tour_available
+    end
+
+    it "is false when no guided tour price is set, i.e. there is no such ticket" do
+      expect(build(:event, adult_guided_tour_price: 0)).not_to be_guided_tour_available
+    end
   end
 
   describe "image" do

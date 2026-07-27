@@ -16,10 +16,6 @@
         </figure>
       <% end %>
       <p class="title is-4"><%= event.title %></p>
-      <p class="subtitle is-6 has-text-grey">
-        <%= t("public.reservations.index.prices",
-              adult: number_to_currency(event.adult_price), kid: number_to_currency(event.kid_price)) %>
-      </p>
       <% if event.description.present? %>
         <div class="content"><%= simple_format event.description %></div>
       <% end %>

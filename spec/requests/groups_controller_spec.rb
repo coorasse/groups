@@ -163,6 +163,37 @@ RSpec.describe GroupsController, type: :request do
       expect(response.body.index(older.full_name)).to be < response.body.index(newer.full_name)
     end
 
+    it "renders the price as a plain text field with two decimals" do
+      group = create(:group, event: event)
+      reservation = create(:reservation, group: group, price_to_pay: 92.5)
+
+      get event_group_path(event, group)
+
+      expect(response.body).to include('value="92,50"')
+      expect(response.body).not_to include('type="number"')
+    end
+
+    it "renders the guided-tour-only count as an inline editable field" do
+      group = create(:group, event: event)
+      reservation = create(:reservation, group: group)
+
+      get event_group_path(event, group)
+
+      expect(response.body).to include("reservation[guided_tour_only_adults]")
+      expect(response.body).to include("#{ActionView::RecordIdentifier.dom_id(reservation)}_guided_tour_only_adults")
+    end
+
+    it "hides the guided-tour-only column when the event has no guided tour on sale" do
+      event = create(:event, adult_guided_tour_price: 0)
+      group = create(:group, event: event)
+      create(:reservation, group: group)
+
+      get event_group_path(event, group)
+
+      expect(response.body).not_to include("reservation[guided_tour_only_adults]")
+      expect(response.body).not_to include(I18n.t("groups.show.guided_tour_only"))
+    end
+
     it "shows the notified column with a checkbox once inside the notification window" do
       group = create(:group, event: event, date: Date.current + 1)
       create(:reservation, group: group)
