@@ -4,14 +4,9 @@
   <meta name="turbo-refresh-scroll" content="preserve">
 <% end %>
 
-<p class="is-size-7 has-text-grey">
-  <%= link_to t("events.index.title"), events_path %> ›
-  <%= link_to @event.title, event_path(@event) %>
-</p>
-
 <div class="level">
   <div class="level-left">
-    <h1 class="title level-item mb-0"><%= @event.title %> - <%= group_label(@group) %></h1>
+    <h1 class="title level-item mb-0"><%= @event.short_name %> - <%= group_label(@group) %></h1>
     <div class="level-item"><%= group_status_tag(@group) %></div>
     <% if @group.needs_notification? %>
       <div class="level-item"><%= to_notify_tag(@group.reservations_to_notify.count) %></div>
