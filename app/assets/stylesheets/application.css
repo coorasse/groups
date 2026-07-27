@@ -165,13 +165,7 @@
   font-family: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
 
   .group-datetime-day {
-    display: inline-block;
-    width: 2rem;
     color: var(--bulma-grey, #7a7a7a);
-  }
-
-  .group-datetime-time {
-    margin-left: 0.35rem;
   }
 }
 

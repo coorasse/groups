@@ -38,7 +38,7 @@
     <%= f.label :price_to_pay, class: "label" %>
     <div class="field has-addons">
       <div class="control is-expanded">
-        <%= f.number_field :price_to_pay, step: 1, min: 0, class: "input",
+        <%= f.number_field :price_to_pay, step: 0.1, min: 0, class: "input",
               value: (format("%.2f", reservation.price_to_pay) if reservation.price_to_pay),
               data: { reservation_price_target: "priceToPay", action: "input->reservation-price#markOverridden" } %>
       </div>
