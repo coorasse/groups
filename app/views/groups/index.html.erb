@@ -1,11 +1,21 @@
-<% content_for :title, t(".title") %>
+<% content_for :title, @show_all ? t(".title_all") : t(".title") %>
 <% content_for :head do %>
   <meta name="turbo-cache-control" content="no-cache">
 <% end %>
 
-<div class="level">
+<div class="level is-mobile">
   <div class="level-left">
-    <h1 class="title level-item"><%= t(".title") %></h1>
+    <h1 class="title level-item"><%= @show_all ? t(".title_all") : t(".title") %></h1>
+  </div>
+  <div class="level-right">
+    <div class="level-item">
+      <div class="buttons has-addons mb-0">
+        <%= link_to t(".only_open"), groups_path,
+              class: class_names("button", "is-small", "is-link is-selected": !@show_all) %>
+        <%= link_to t(".all"), groups_path(all: 1),
+              class: class_names("button", "is-small", "is-link is-selected": @show_all) %>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -14,7 +24,7 @@
     <table class="table is-fullwidth is-hoverable">
       <thead>
         <tr>
-          <th><%= t(".group_schedule") %></th>
+          <th><%= t(".group_schedule") %><%= sort_direction_icon(@sort_direction) %></th>
           <th><%= Event.model_name.human %></th>
           <th><%= responsive_label(Group.human_attribute_name(:people_count), t(".people_count_short")) %></th>
           <th><%= responsive_label(t(".available_seats"), t(".available_seats_short")) %></th>
@@ -39,6 +49,7 @@
             <td class="has-text-right">
               <div class="tags is-justify-content-flex-end mb-0">
                 <% to_notify_count = @to_notify_counts.fetch(group.id, 0) %>
+                <%= group_status_tag(group) if @show_all && !group.open? %>
                 <%= to_notify_tag(to_notify_count) if group.within_notify_window? && to_notify_count.positive? %>
                 <%= to_process_tag(requested_count) if requested_count.positive? %>
               </div>
@@ -48,9 +59,10 @@
       </tbody>
     </table>
   </div>
+  <%= paginate @groups %>
 <% else %>
   <div class="notification is-light">
-    <%= t(".empty") %>
+    <%= @show_all ? t(".empty_all") : t(".empty") %>
   </div>
 <% end %>
 

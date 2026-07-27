@@ -2,15 +2,21 @@ class GroupsController < ApplicationController
   before_action :set_event, except: :index
   before_action :set_group, only: %i[show edit update destroy]
 
+  GROUPS_PER_PAGE = 50
+
   def index
-    @groups = Group.open.includes(:event).order(:date, :time)
-    @requested_counts = Reservation.requested.joins(:group)
-                                   .where(groups: { status: Group.statuses[:open] })
-                                   .group("groups.id").count
+    @show_all = ActiveModel::Type::Boolean.new.cast(params[:all])
+    # Open groups read best oldest first (they are the ones to work on next),
+    # while the full list is mostly history and reads best newest first.
+    @sort_direction = @show_all ? :desc : :asc
+    @groups = listed_groups.includes(:event).order(date: @sort_direction, time: @sort_direction)
+                           .page(params[:page]).per(GROUPS_PER_PAGE)
+    @requested_counts = Reservation.requested.where(group: @groups.ids)
+                                   .group(:group_id).count
     @requested_reservations = Reservation.requested.includes(group: :event)
                                           .references(:group)
                                           .order(Arel.sql("groups.date, groups.time"))
-    @to_notify_counts = Reservation.active.where(notified: false, group: @groups)
+    @to_notify_counts = Reservation.active.where(notified: false, group: @groups.ids)
                                    .group(:group_id).count
   end
 
@@ -54,6 +60,10 @@ class GroupsController < ApplicationController
   end
 
   private
+
+  def listed_groups
+    @show_all ? Group.all : Group.open
+  end
 
   def set_event
     @event = Event.find(params[:event_id])

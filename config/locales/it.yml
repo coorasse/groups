@@ -36,6 +36,17 @@ it:
     destroy: "Elimina"
     confirm: "Sei sicuro?"
 
+  sorting:
+    asc: "Dal più vecchio al più recente"
+    desc: "Dal più recente al più vecchio"
+
+  views:
+    pagination:
+      aria_label: "Paginazione"
+      previous: "Precedente"
+      next: "Successiva"
+      page: "Pagina %{page}"
+
   errors:
     template:
       header:
@@ -216,11 +227,15 @@ it:
   groups:
     index:
       title: "Gruppi aperti"
+      title_all: "Tutti i gruppi"
+      only_open: "Solo aperti"
+      all: "Tutti"
       group_schedule: "Data e ora"
       available_seats: "Posti disponibili"
       available_seats_short: "Disp"
       people_count_short: "Np"
       empty: "Nessun gruppo aperto al momento."
+      empty_all: "Nessun gruppo presente."
       pending_reservations: "Prenotazioni da confermare"
       adults_short: "Adulti"
       kids_short: "Ragazzi"

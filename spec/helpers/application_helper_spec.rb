@@ -24,6 +24,15 @@ RSpec.describe ApplicationHelper, type: :helper do
     end
   end
 
+  describe "#sort_direction_icon" do
+    it "renders an arrow labelled with the direction currently applied" do
+      icon = helper.sort_direction_icon(:desc)
+
+      expect(icon).to include(ApplicationHelper::ICON_PATHS.fetch(:sort_desc))
+      expect(icon).to include(I18n.t("sorting.desc"))
+    end
+  end
+
   describe "#price_difference_tag" do
     it "renders a neutral dash for a zero difference" do
       expect(helper.price_difference_tag(0)).to include("—")

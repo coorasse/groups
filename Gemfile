@@ -20,6 +20,9 @@ gem "stimulus-rails"
 # Form builder with per-field error rendering [https://github.com/heartcombo/simple_form]
 gem "simple_form"
 
+# Pagination [https://github.com/kaminari/kaminari]
+gem "kaminari"
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 

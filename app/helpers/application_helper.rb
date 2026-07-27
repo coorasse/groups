@@ -13,7 +13,9 @@ module ApplicationHelper
     edit: "M12 20h9 M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z",
     destroy: "M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M10 11v6 M14 11v6",
     copy: "M9 9h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1",
-    notes: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+    notes: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+    sort_asc: "M12 19V5 M5 12l7-7 7 7",
+    sort_desc: "M12 5v14 M19 12l-7 7-7-7"
   }.freeze
 
   def action_icon(name)
@@ -47,6 +49,12 @@ module ApplicationHelper
       tag.span(full, class: "is-hidden-mobile"),
       tag.span(short, class: "is-hidden-tablet")
     ])
+  end
+
+  # Arrow next to a column header telling which way the rows are sorted.
+  def sort_direction_icon(direction)
+    label = t(direction, scope: "sorting")
+    tag.span(action_icon(:"sort_#{direction}"), class: "sort-indicator", title: label, "aria-label": label)
   end
 
   def gravatar_url(email_address, size: 64)

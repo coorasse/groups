@@ -169,6 +169,24 @@
   }
 }
 
+/* Arrow in a column header showing which way the rows are currently sorted. */
+.sort-indicator {
+  color: var(--bulma-text-weak, #7a7a7a);
+  margin-left: 0.2rem;
+
+  /* Scale the icon down to the header text so the arrow sits on its baseline. */
+  .icon {
+    height: 1em;
+    width: 1em;
+    vertical-align: -0.1em;
+  }
+
+  svg {
+    height: 1em;
+    width: 1em;
+  }
+}
+
 /* On mobile the event name is truncated to a single line to keep rows compact. */
 @media screen and (max-width: 768px) {
   .group-event .row-link {

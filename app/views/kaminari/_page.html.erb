@@ -1,0 +1,4 @@
+<li>
+  <%= link_to page, url, remote: remote, class: class_names("pagination-link", "is-current": page.current?),
+        "aria-label": t("views.pagination.page", page: page), "aria-current": ("page" if page.current?) %>
+</li>

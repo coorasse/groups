@@ -34,6 +34,62 @@ RSpec.describe GroupsController, type: :request do
       expect(response.body).not_to include(event_group_path(event, closed_group))
     end
 
+    it "lists every group, with its status, when asked to show them all" do
+      closed_group = create(:group, event: event, status: :closed)
+
+      get groups_path(all: 1)
+
+      expect(response.body).to include(event_group_path(event, closed_group))
+      expect(response.body).to include(I18n.t("groups.index.title_all"))
+      expect(response.body).to include(I18n.t("groups.statuses.closed"))
+    end
+
+    it "sorts open groups oldest first and flags the direction in the header" do
+      older = create(:group, event: event, date: Date.current)
+      newer = create(:group, event: event, date: Date.current + 1)
+
+      get groups_path
+
+      expect(response.body.index(event_group_path(event, older)))
+        .to be < response.body.index(event_group_path(event, newer))
+      expect(response.body).to include(I18n.t("sorting.asc"))
+    end
+
+    it "sorts all groups newest first and flags the direction in the header" do
+      older = create(:group, event: event, date: Date.current)
+      newer = create(:group, event: event, date: Date.current + 1)
+
+      get groups_path(all: 1)
+
+      expect(response.body.index(event_group_path(event, newer)))
+        .to be < response.body.index(event_group_path(event, older))
+      expect(response.body).to include(I18n.t("sorting.desc"))
+    end
+
+    it "paginates the groups" do
+      create_list(:group, GroupsController::GROUPS_PER_PAGE + 1, event: event)
+
+      get groups_path
+
+      expect(response.body.scan("clickable-row").size).to eq(GroupsController::GROUPS_PER_PAGE)
+      expect(response.body).to include(I18n.t("views.pagination.next"))
+    end
+
+    it "keeps the filter across pages" do
+      create_list(:group, GroupsController::GROUPS_PER_PAGE + 1, event: event, status: :closed)
+
+      get groups_path(all: 1, page: 2)
+
+      expect(response.body.scan("clickable-row").size).to eq(1)
+      expect(response.body).to include(I18n.t("views.pagination.previous"))
+    end
+
+    it "shows an empty state when there are no groups at all" do
+      get groups_path(all: 1)
+
+      expect(response.body).to include(I18n.t("groups.index.empty_all"))
+    end
+
     it "flags open groups that have reservations to process" do
       group = create(:group, event: event, status: :open)
       create(:reservation, group: group, status: :requested)
